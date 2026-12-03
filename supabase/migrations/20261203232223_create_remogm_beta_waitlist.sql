@@ -8,7 +8,7 @@ create table if not exists public.beta_waitlist (
   email text not null check (
     char_length(email) between 3 and 254
     and email = lower(btrim(email))
-    and email ~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$'
+    and email ~* '^[A-Z0-9._%+\-]+@[A-Z0-9.\-]+\.[A-Z]{2,}$'
   ),
   company text,
   applicant_track text not null check (applicant_track in (
