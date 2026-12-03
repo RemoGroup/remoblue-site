@@ -47,6 +47,28 @@ async function supabaseRpc<T>(name: string, payload: Record<string, unknown>, ur
   return await response.json() as T;
 }
 
+async function sendApplicantConfirmation(resendKey: string, from: string, email: string, name: string) {
+  const response = await fetch("https://api.resend.com/emails", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      from,
+      to: [email],
+      subject: "We received your RemoGM founding beta application",
+      html: `<p>Hi ${escapeHtml(name)},</p>
+        <p>Thanks for applying to the RemoGM founding beta. Your application has been received and added to our review queue.</p>
+        <p>We’re bringing together business operators, agency partners, and experienced business leaders to help shape the next generation of business intelligence and auditable automation.</p>
+        <p>Our team will review your application and contact you about current cohort availability and next steps.</p>
+        <p>— The RemoGM team</p>`,
+    }),
+  });
+  if (!response.ok) {
+    console.error("Beta applicant confirmation failed", response.status, (await response.text()).slice(0, 500));
+    return false;
+  }
+  return true;
+}
+
 async function sendAdminNotification(
   resendKey: string,
   from: string,
@@ -177,6 +199,7 @@ Deno.serve(async (req: Request) => {
     );
 
     let notificationSent = false;
+    let confirmationSent = false;
     const resendKey = Deno.env.get("RESEND_API_KEY");
     const notifyTo = Deno.env.get("LEAD_NOTIFY_TO");
     const notifyFrom = Deno.env.get("LEAD_NOTIFY_FROM");
@@ -199,9 +222,15 @@ Deno.serve(async (req: Request) => {
           "UTM campaign": clean(payload.utm_campaign, 120),
         },
       );
+      confirmationSent = await sendApplicantConfirmation(resendKey, notifyFrom, email, fullName);
     }
 
-    return new Response(JSON.stringify({ ok: true, application_id: applicationId, notification_sent: notificationSent }), { status: 201, headers });
+    return new Response(JSON.stringify({
+      ok: true,
+      application_id: applicationId,
+      notification_sent: notificationSent,
+      confirmation_sent: confirmationSent,
+    }), { status: 201, headers });
   } catch (error) {
     console.error("Beta waitlist submission failed", error instanceof Error ? error.message : "Unknown error");
     return new Response(JSON.stringify({ ok: false, error: "We couldn't save your application. Please try again." }), { status: 500, headers });
