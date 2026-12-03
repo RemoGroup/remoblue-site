@@ -82,3 +82,12 @@ Verify both discovery actions, keyboard focus, header layout, mobile navigation,
 The conversation is an isolated iframe at `https://remoblue-platform.onrender.com/meet-gm.html`. It uses the app's public LiveAvatar + ElevenLabs broker, server-validated Turnstile, configured avatar choices, captions, optional microphone and typed input. The iframe receives microphone/autoplay permission and no camera permission. Exact-origin/source checks protect lifecycle messages; closing or leaving the page requests shutdown. No provider API key belongs in this static repository.
 
 Configure and activate the backend using [the public GM setup guide](https://github.com/RemoGroup/RemoBlue/blob/main/docs/PUBLIC-GM-DEMO-SETUP.md). With incomplete configuration, the automatic invitation and floating launcher stay hidden; explicit GM links show an unavailable state with browsing available. The public conversation and its avatar choices are separate from authenticated customer workspaces. Local development uses marketing port4173 and an isolated app on4174; loopback-only origin support never changes production origins.
+
+
+## Founding beta waitlist backend
+
+The public `/beta.html` application posts to the Supabase Edge Function `remo-beta-waitlist` in the existing RemoGPTPro project. The function validates fields and consent, checks the RemoGM origin, quietly discards the honeypot, applies a five-submissions-per-IP-hash-per-hour limit, and writes through service-role-only Postgres RPCs. The service-role key is never sent to the browser; only the Supabase publishable key is embedded in the static client.
+
+Applications are stored in `public.beta_waitlist` with RLS enabled and no anon/authenticated policies or grants. Duplicate email submissions update the same applicant record and increment `application_count`. Rate-limit hashes are stored in the unexposed `private.beta_waitlist_rate_limits` schema. If the existing `RESEND_API_KEY`, `LEAD_NOTIFY_TO`, and `LEAD_NOTIFY_FROM` function secrets are configured, a notification is sent to the lead inbox and remo@remogroup.ai. Email failure does not discard a successfully saved application.
+
+Application statuses: `new`, `reviewing`, `invited`, `accepted`, `declined`, `onboarded`. Review and export through the Supabase dashboard with authorized project access. See `docs/beta-waitlist.md` for the operations notes.
