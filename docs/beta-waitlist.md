@@ -28,7 +28,7 @@ Review applications in Supabase Studio → Table Editor → `public.beta_waitlis
 
 ## Notifications
 
-The Edge Function uses existing project secrets `RESEND_API_KEY`, `LEAD_NOTIFY_TO`, and `LEAD_NOTIFY_FROM` if present. It sends an internal lead notification and includes `remo@remogroup.ai`. Email delivery is best-effort; the database write remains authoritative and is not rolled back if Resend fails.
+The Edge Function uses existing project secrets `RESEND_API_KEY`, `LEAD_NOTIFY_TO`, and `LEAD_NOTIFY_FROM` if present. It sends an internal lead notification and a submission confirmation to the applicant, using the existing `RESEND_API_KEY`, `LEAD_NOTIFY_TO`, and `LEAD_NOTIFY_FROM` project secrets. Email delivery is best-effort; the database write remains authoritative and is not rolled back if Resend fails.
 
 ## Deployment / smoke checks
 
